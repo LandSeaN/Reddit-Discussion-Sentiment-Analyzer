@@ -1,0 +1,35 @@
+{% extends "analyzer/base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-card">
+        <p class="eyebrow">Reddit API + Sentiment Analysis</p>
+
+        <h1>Analyze the emotional tone of a Reddit discussion.</h1>
+
+        <p class="hero-text">
+            Paste a Reddit post URL. The system will extract the discussion comments,
+            analyze the sentiment, and display the results visually.
+        </p>
+
+        <form class="url-form" method="post">
+            {% csrf_token %}
+            <label for="reddit_url">Reddit Post URL</label>
+            {% if form.reddit_url.errors %}
+                <div class="state-card error-state">
+                    {{ form.reddit_url.errors|striptags }}
+                </div>
+            {% endif %}
+            <input
+                type="url"
+                id="reddit_url"
+                name="reddit_url"
+                placeholder="https://www.reddit.com/r/example/comments/..."
+                required
+            >
+
+            <button type="submit">Analyze Discussion</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "analyzer/base.html" %}
+
+{% block content %}
+<section class="dashboard">
+    {% if reddit_data %}
+        {{ chart_data|json_script:"sentiment-chart-data" }}
+
+        <header class="results-hero sentiment-border-{{ reddit_data.sentiment_stats.overall_sentiment|lower }}">
+            <div class="hero-content">
+                <p class="eyebrow">Discussion Intelligence</p>
+                <h1>{{ reddit_data.title }}</h1>
+
+                <div class="post-meta-grid">
+                    <span>r/{{ reddit_data.subreddit }}</span>
+                    <span>u/{{ reddit_data.author }}</span>
+                    <span>{{ reddit_data.score }} Reddit score</span>
+                    <span>{{ reddit_data.total_comments }} total comments</span>
+                </div>
+            </div>
+
+            <aside class="overall-pill sentiment-{{ reddit_data.sentiment_stats.overall_sentiment|lower }}">
+                <span>Overall</span>
+                <strong>{{ reddit_data.sentiment_stats.overall_sentiment }}</strong>
+            </aside>
+        </header>
+
+        {% if reddit_data.media_notice %}
+            <div class="state-card warning-state">
+                {{ reddit_data.media_notice }}
+            </div>
+        {% endif %}
+
+        <section class="metrics-grid" aria-label="Sentiment metrics">
+            <article class="metric-card sentiment-positive">
+                <span>Positive</span>
+                <strong>{{ reddit_data.sentiment_stats.positive_percentage }}%</strong>
+                <small>{{ reddit_data.sentiment_stats.positive_count }} comments</small>
+            </article>
+
+            <article class="metric-card sentiment-negative">
+                <span>Negative</span>
+                <strong>{{ reddit_data.sentiment_stats.negative_percentage }}%</strong>
+                <small>{{ reddit_data.sentiment_stats.negative_count }} comments</small>
+            </article>
+
+            <article class="metric-card sentiment-neutral">
+                <span>Neutral</span>
+                <strong>{{ reddit_data.sentiment_stats.neutral_percentage }}%</strong>
+                <small>{{ reddit_data.sentiment_stats.neutral_count }} comments</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Analyzed</span>
+                <strong>{{ reddit_data.sentiment_stats.total }}</strong>
+                <small>valid text comments</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Reddit Score</span>
+                <strong>{{ reddit_data.score }}</strong>
+                <small>post score</small>
+            </article>
+
+            <article class="metric-card">
+                <span>Total Comments</span>
+                <strong>{{ reddit_data.total_comments }}</strong>
+                <small>reported by Reddit</small>
+            </article>
+        </section>
+
+        <section class="analytics-layout">
+            <article class="panel chart-panel">
+                <div class="section-heading">
+                    <p class="eyebrow">Distribution</p>
+                    <h2>Sentiment Mix</h2>
+                </div>
+                <div class="chart-shell">
+                    <canvas id="sentimentDoughnutChart" aria-label="Sentiment doughnut chart"></canvas>
+                </div>
+                <div class="sentiment-legend">
+                    <span class="legend-item positive">Positive</span>
+                    <span class="legend-item negative">Negative</span>
+                    <span class="legend-item neutral">Neutral</span>
+                </div>
+            </article>
+
+            <article class="panel chart-panel">
+                <div class="section-heading">
+                    <p class="eyebrow">Comparison</p>
+                    <h2>Comment Counts</h2>
+                </div>
+                <div class="chart-shell">
+                    <canvas id="sentimentBarChart" aria-label="Sentiment bar chart"></canvas>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel summary-panel">
+            <div class="section-heading">
+                <p class="eyebrow">Summary</p>
+                <h2>Discussion Readout</h2>
+            </div>
+            <div class="summary-grid">
+                <p>
+                    The discussion currently leans
+                    <strong>{{ discussion_summary.dominant_sentiment }}</strong>
+                    across {{ discussion_summary.analyzed_comments }} analyzed top-level comments.
+                </p>
+                <p>
+                    Positive tone accounts for {{ discussion_summary.positive_percentage }}%,
+                    negative tone for {{ discussion_summary.negative_percentage }}%,
+                    and neutral tone for {{ discussion_summary.neutral_percentage }}%.
+                </p>
+            </div>
+            {% if reddit_data.body %}
+                <div class="post-body-block">
+                    <span>Post Body</span>
+                    <p>{{ reddit_data.body }}</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="ranked-layout">
+            <article class="panel">
+                <div class="section-heading">
+                    <p class="eyebrow">Highest Compound Score</p>
+                    <h2>Most Positive</h2>
+                </div>
+                {% for comment in most_positive_comments %}
+                    {% include "analyzer/partials/comment_card.html" with comment=comment compact=True %}
+                {% empty %}
+                    <div class="state-card empty-state">No positive comments were found.</div>
+                {% endfor %}
+            </article>
+
+            <article class="panel">
+                <div class="section-heading">
+                    <p class="eyebrow">Lowest Compound Score</p>
+                    <h2>Most Negative</h2>
+                </div>
+                {% for comment in most_negative_comments %}
+                    {% include "analyzer/partials/comment_card.html" with comment=comment compact=True %}
+                {% empty %}
+                    <div class="state-card empty-state">No negative comments were found.</div>
+                {% endfor %}
+            </article>
+        </section>
+
+        <section class="panel comments-panel">
+            <div class="section-heading">
+                <p class="eyebrow">Analyzed Comments</p>
+                <h2>Comment Sentiment Results</h2>
+            </div>
+
+            {% if reddit_data.comments %}
+                <div class="comment-list">
+                    {% for comment in reddit_data.comments %}
+                        {% include "analyzer/partials/comment_card.html" with comment=comment %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="state-card empty-state">
+                    No valid text comments were found after filtering deleted, removed, bot, and reverse-image-search comments.
+                </div>
+            {% endif %}
+        </section>
+
+    {% else %}
+        <div class="state-card empty-results">
+            <p class="eyebrow">No Analysis Yet</p>
+            <h1>No Reddit data available.</h1>
+            <p class="hero-text">
+                Submit a valid Reddit post URL from the home page to generate the dashboard.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

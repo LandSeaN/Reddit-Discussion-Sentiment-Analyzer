@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reddit Discussion Sentiment Analyzer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Reddit Sentiment</div>
+        <div class="nav-subtitle">Discussion Intelligence Dashboard</div>
+    </nav>
+
+    <main class="page">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'analyzer/js/charts.js' %}"></script>
+</body>
+</html>

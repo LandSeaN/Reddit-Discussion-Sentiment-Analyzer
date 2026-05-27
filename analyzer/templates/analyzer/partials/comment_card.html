@@ -1,0 +1,23 @@
+<article class="comment-card sentiment-border-{{ comment.sentiment|lower }}{% if compact %} compact-comment{% endif %}">
+    <div class="comment-topline">
+        <div class="comment-author">
+            <span>u/{{ comment.author }}</span>
+            <small>{{ comment.score }} points</small>
+        </div>
+
+        {% if comment.sentiment == "Positive" %}
+            <span class="sentiment-badge badge-positive">Positive</span>
+        {% elif comment.sentiment == "Negative" %}
+            <span class="sentiment-badge badge-negative">Negative</span>
+        {% else %}
+            <span class="sentiment-badge badge-neutral">Neutral</span>
+        {% endif %}
+    </div>
+
+    <p>{{ comment.body }}</p>
+
+    <div class="comment-metrics">
+        <span>Confidence {{ comment.confidence }}%</span>
+        <span>Compound {{ comment.compound }}</span>
+    </div>
+</article>
